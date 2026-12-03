@@ -22,6 +22,9 @@ final class UserPreferences {
         static let globalShortcutEnabled = "keynap.v3.globalShortcutEnabled"
         static let focusShortcutEnabled = "keynap.v3.focusShortcutEnabled"
         static let endFocusShortcutEnabled = "keynap.v3.endFocusShortcutEnabled"
+        static let cleanShortcutEnabled = "keynap.v3.cleanShortcutEnabled"
+        static let cleanShortcutKeyCode = "keynap.v3.cleanShortcutKeyCode"
+        static let cleanShortcutModifiers = "keynap.v3.cleanShortcutModifiers"
         static let dndIntegrationEnabled = "keynap.v3.dndIntegrationEnabled"
         static let notificationsEnabled = "keynap.v3.notificationsEnabled"
 
@@ -178,6 +181,32 @@ final class UserPreferences {
             return defaults.bool(forKey: Keys.endFocusShortcutEnabled)
         }
         set { defaults.set(newValue, forKey: Keys.endFocusShortcutEnabled) }
+    }
+
+    var cleanShortcutEnabled: Bool {
+        get {
+            guard defaults.object(forKey: Keys.cleanShortcutEnabled) != nil else { return false }
+            return defaults.bool(forKey: Keys.cleanShortcutEnabled)
+        }
+        set { defaults.set(newValue, forKey: Keys.cleanShortcutEnabled) }
+    }
+
+    var cleanShortcut: CustomShortcut {
+        get {
+            guard defaults.object(forKey: Keys.cleanShortcutKeyCode) != nil,
+                  defaults.object(forKey: Keys.cleanShortcutModifiers) != nil else {
+                return .defaultClean
+            }
+            let candidate = CustomShortcut(
+                keyCode: UInt32(max(0, defaults.integer(forKey: Keys.cleanShortcutKeyCode))),
+                carbonModifiers: UInt32(max(0, defaults.integer(forKey: Keys.cleanShortcutModifiers)))
+            )
+            return CustomShortcut.validate(candidate) == .valid ? candidate : .defaultClean
+        }
+        set {
+            defaults.set(Int(newValue.keyCode), forKey: Keys.cleanShortcutKeyCode)
+            defaults.set(Int(newValue.carbonModifiers), forKey: Keys.cleanShortcutModifiers)
+        }
     }
 
     var dndIntegrationEnabled: Bool {
@@ -379,6 +408,8 @@ final class UserPreferences {
         globalShortcutEnabled = false
         focusShortcutEnabled = false
         endFocusShortcutEnabled = false
+        cleanShortcutEnabled = false
+        cleanShortcut = .defaultClean
         dndIntegrationEnabled = false
         notificationsEnabled = true
 

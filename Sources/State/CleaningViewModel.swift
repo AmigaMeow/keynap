@@ -85,19 +85,31 @@ final class CleaningViewModel: ObservableObject {
     @Published var globalShortcutEnabled: Bool {
         didSet {
             preferences.globalShortcutEnabled = globalShortcutEnabled
-            onShortcutsChanged?(globalShortcutEnabled, focusShortcutEnabled, endFocusShortcutEnabled)
+            emitShortcutsChanged()
         }
     }
     @Published var focusShortcutEnabled: Bool {
         didSet {
             preferences.focusShortcutEnabled = focusShortcutEnabled
-            onShortcutsChanged?(globalShortcutEnabled, focusShortcutEnabled, endFocusShortcutEnabled)
+            emitShortcutsChanged()
         }
     }
     @Published var endFocusShortcutEnabled: Bool {
         didSet {
             preferences.endFocusShortcutEnabled = endFocusShortcutEnabled
-            onShortcutsChanged?(globalShortcutEnabled, focusShortcutEnabled, endFocusShortcutEnabled)
+            emitShortcutsChanged()
+        }
+    }
+    @Published var cleanShortcutEnabled: Bool {
+        didSet {
+            preferences.cleanShortcutEnabled = cleanShortcutEnabled
+            emitShortcutsChanged()
+        }
+    }
+    @Published var cleanShortcut: CustomShortcut {
+        didSet {
+            preferences.cleanShortcut = cleanShortcut
+            emitShortcutsChanged()
         }
     }
     @Published var cleaningReminderDays: Int {
@@ -138,7 +150,8 @@ final class CleaningViewModel: ObservableObject {
     var onLaunchAtLoginChanged: ((Bool) -> Void)?
     var onHideDockIconChanged: ((Bool) -> Void)?
     var onMenuBarDisplayChanged: ((MenuBarDisplayMode) -> Void)?
-    var onShortcutsChanged: ((Bool, Bool, Bool) -> Void)?
+    var onShortcutsChanged: ((Bool, Bool, Bool, Bool, CustomShortcut) -> Void)?
+    var onShortcutRecordingChanged: ((Bool) -> Void)?
     var onSoundMasterChanged: ((Bool) -> Void)?
     var onNotificationsEnabledChanged: ((Bool) -> Void)?
     var onBeforeCleaningStart: (() -> Void)?
@@ -195,6 +208,8 @@ final class CleaningViewModel: ObservableObject {
         self.globalShortcutEnabled = preferences.globalShortcutEnabled
         self.focusShortcutEnabled = preferences.focusShortcutEnabled
         self.endFocusShortcutEnabled = preferences.endFocusShortcutEnabled
+        self.cleanShortcutEnabled = preferences.cleanShortcutEnabled
+        self.cleanShortcut = preferences.cleanShortcut
         self.cleaningReminderDays = preferences.cleaningReminderDays
         self.lastCleanedAt = preferences.lastCleanedAt
         self.dndIntegrationEnabled = preferences.dndIntegrationEnabled
@@ -767,11 +782,29 @@ final class CleaningViewModel: ObservableObject {
         globalShortcutEnabled = preferences.globalShortcutEnabled
         focusShortcutEnabled = preferences.focusShortcutEnabled
         endFocusShortcutEnabled = preferences.endFocusShortcutEnabled
+        cleanShortcutEnabled = preferences.cleanShortcutEnabled
+        cleanShortcut = preferences.cleanShortcut
         cleaningReminderDays = preferences.cleaningReminderDays
         dndIntegrationEnabled = preferences.dndIntegrationEnabled
         soundEnabled = preferences.soundEnabled
         notificationsEnabled = preferences.notificationsEnabled
         onResetAllDefaults?()
+    }
+
+    private func emitShortcutsChanged() {
+        onShortcutsChanged?(
+            globalShortcutEnabled,
+            focusShortcutEnabled,
+            endFocusShortcutEnabled,
+            cleanShortcutEnabled,
+            cleanShortcut
+        )
+    }
+
+    /// Triggered by user-customized global cleaning shortcut (one-key instant start using current cleaning mode).
+    func startCleaningFromShortcut() {
+        guard !state.isActive && !state.isCountdown else { return }
+        startCleaning()
     }
 
     func requestQuit() {

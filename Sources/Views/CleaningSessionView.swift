@@ -68,25 +68,17 @@ struct CleaningSessionView: View {
                     escHoldProgress: viewModel.emergencyEscHoldProgress
                 )
 
-                if session.holdToUnlock {
-                    SlideToUnlockControl(
-                        promptText: L10n.slideToUnlockPrompt,
-                        confirmedText: L10n.slideUnlockedConfirm,
-                        height: 50,
-                        trackColor: QPColor.bgCard,
-                        trackBorderColor: QPColor.cardBorder,
-                        inkColor: QPColor.accentClean,
-                        onInkColor: QPColor.cleanOnPrimary,
-                        labelColor: QPColor.textSecondary,
-                        onUnlock: { viewModel.unlockByUser() }
-                    )
-                } else {
-                    HoldToUnlockControl(
-                        holdRequired: false,
-                        fillColor: QPColor.accentClean,
-                        onUnlock: { viewModel.unlockByUser() }
-                    )
-                }
+                SlideToUnlockControl(
+                    promptText: L10n.slideToUnlockPrompt,
+                    confirmedText: L10n.slideUnlockedConfirm,
+                    height: 50,
+                    trackColor: QPColor.bgCard,
+                    trackBorderColor: QPColor.cardBorder,
+                    inkColor: QPColor.accentClean,
+                    onInkColor: QPColor.cleanOnPrimary,
+                    labelColor: QPColor.textSecondary,
+                    onUnlock: { viewModel.unlockByUser() }
+                )
             }
             .padding(.horizontal, QPLayout.outerPadding)
             .padding(.vertical, 12)

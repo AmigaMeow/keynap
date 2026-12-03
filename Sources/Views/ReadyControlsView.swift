@@ -103,19 +103,21 @@ struct ReadyControlsView: View {
                 title: L10n.t("清洁参数", "Cleaning Setup"),
                 trailing: viewModel.isCleaningReminderDue
                     ? L10n.cleaningReminderDueBadge
-                    : (isPermissionBlocked ? L10n.t("等待授权", "Needs Access") : L10n.t("键盘拦截就绪", "Lock Ready")),
+                    : (isPermissionBlocked
+                        ? L10n.t("等待授权", "Needs Access")
+                        : (viewModel.cleanShortcutEnabled
+                            ? viewModel.cleanShortcut.displayString
+                            : L10n.t("键盘拦截就绪", "Lock Ready"))),
                 trailingColor: viewModel.isCleaningReminderDue
                     ? QPColor.accentClean
                     : (isPermissionBlocked ? QPColor.warning : QPColor.textMuted)
             )
 
-            // Hardware module card containing Mode, Duration, and Slide-to-Unlock LED Switch
+            // Hardware module card containing Mode & Auto-Unlock Duration (Slide-to-Unlock is always built-in default)
             InsetGroupedCard(horizontalPadding: 14, verticalPadding: 13) {
                 cleaningModeSection
                 InsetGroupedDivider(verticalPadding: 11)
                 autoUnlockSection
-                InsetGroupedDivider(verticalPadding: 11)
-                holdToUnlockSection
             }
             .disabled(optionsDisabled)
             .opacity(isPermissionBlocked ? 0.45 : (isBlockedByBreakLock ? 0.55 : 1.0))
@@ -345,15 +347,17 @@ struct ReadyControlsView: View {
     }
 
     private func modeTile(_ mode: CleaningMode) -> some View {
-        SelectableOptionTile(
+        let selected = (viewModel.selectedMode == mode)
+        return CustomGlyphOptionTile(
             title: mode.label,
-            systemImage: mode.systemImage,
-            isSelected: viewModel.selectedMode == mode,
+            isSelected: selected,
             accentColor: QPColor.accentClean,
             accentSurface: QPColor.cleanSurface,
             isDisabled: optionsDisabled,
-            height: 46
+            height: 48
         ) {
+            CleaningModeGlyph(mode: mode, isSelected: selected, accentColor: QPColor.accentClean)
+        } action: {
             withAnimation(QPAnimation.hover) {
                 viewModel.selectedMode = mode
             }
@@ -382,28 +386,5 @@ struct ReadyControlsView: View {
                 }
             }
         }
-    }
-
-    private var holdToUnlockSection: some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L10n.holdToUnlockTitle)
-                    .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundColor(QPColor.textPrimary)
-                    .lineLimit(1)
-                Text(L10n.holdToUnlockSub)
-                    .font(.system(size: 11, weight: .regular))
-                    .foregroundColor(QPColor.textMuted)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            QuietSwitch(
-                isOn: $viewModel.holdToUnlock,
-                tint: QPColor.accentClean,
-                isDisabled: optionsDisabled
-            )
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(L10n.holdToUnlockTitle), \(L10n.holdToUnlockSub)")
     }
 }

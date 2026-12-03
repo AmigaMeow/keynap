@@ -51,7 +51,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         viewModel.onResetAllDefaults = { [weak self] in
             self?.focusViewModel.reloadFromPreferences()
-            self?.hotKeyManager.update(panelEnabled: false, focusEnabled: false, endFocusEnabled: false)
+            self?.hotKeyManager.update(
+                panelEnabled: false,
+                focusEnabled: false,
+                endFocusEnabled: false,
+                cleanEnabled: false,
+                cleanShortcut: .defaultClean
+            )
             LaunchAtLoginManager.setEnabled(false)
             DockIconManager.apply(hideDockIcon: true)
             self?.focusViewModel.emitMenuBarTimer()
@@ -88,8 +94,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         viewModel.onHideDockIconChanged = { hide in
             DockIconManager.apply(hideDockIcon: hide)
         }
-        viewModel.onShortcutsChanged = { [weak self] panelOn, focusOn, endFocusOn in
-            self?.hotKeyManager.update(panelEnabled: panelOn, focusEnabled: focusOn, endFocusEnabled: endFocusOn)
+        viewModel.onShortcutsChanged = { [weak self] panelOn, focusOn, endFocusOn, cleanOn, cleanShortcut in
+            self?.hotKeyManager.update(
+                panelEnabled: panelOn,
+                focusEnabled: focusOn,
+                endFocusEnabled: endFocusOn,
+                cleanEnabled: cleanOn,
+                cleanShortcut: cleanShortcut
+            )
+        }
+        viewModel.onShortcutRecordingChanged = { [weak self] recording in
+            self?.hotKeyManager.setSuspendedForRecording(recording)
         }
         viewModel.onSoundMasterChanged = { [weak self] _ in
             self?.focusViewModel.syncSoundEngine()
@@ -125,10 +140,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self, !self.viewModel.state.isActive else { return }
             self.focusViewModel.endFocusFromShortcut()
         }
+        hotKeyManager.onStartClean = { [weak self] in
+            guard let self, !self.viewModel.state.isActive else { return }
+            self.viewModel.startCleaningFromShortcut()
+        }
         hotKeyManager.update(
             panelEnabled: viewModel.globalShortcutEnabled,
             focusEnabled: viewModel.focusShortcutEnabled,
-            endFocusEnabled: viewModel.endFocusShortcutEnabled
+            endFocusEnabled: viewModel.endFocusShortcutEnabled,
+            cleanEnabled: viewModel.cleanShortcutEnabled,
+            cleanShortcut: viewModel.cleanShortcut
         )
 
         // Safety hooks: sleep/wake, active refresh, display hot-plug

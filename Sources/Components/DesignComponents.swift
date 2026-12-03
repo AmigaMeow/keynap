@@ -94,6 +94,117 @@ struct HardwareKeycapBadge: View {
     }
 }
 
+/// Interactive machined keycap shortcut recorder:
+/// - Click to record a custom shortcut; press Esc to cancel.
+/// - Automatically validates against `CustomShortcut.validate` so common system/app hotkeys are never overwritten.
+struct ShortcutRecorderKeycap: View {
+    @Binding var shortcut: CustomShortcut
+    var accentColor: Color = QPColor.accentClean
+    var onRecordingStateChanged: ((Bool) -> Void)? = nil
+    var onShortcutCommitted: ((CustomShortcut) -> Void)? = nil
+    var onValidationError: ((String?) -> Void)? = nil
+
+    @State private var isRecording: Bool = false
+    @State private var keyMonitor: Any? = nil
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Button(action: {
+                if isRecording {
+                    stopRecording()
+                } else {
+                    startRecording()
+                }
+            }) {
+                HStack(spacing: 4) {
+                    if isRecording {
+                        HardwareLEDDot(color: accentColor, size: 5, glowing: true)
+                    }
+                    Text(isRecording ? L10n.shortcutRecordPrompt : shortcut.displayString)
+                        .font(.system(size: 10.5, weight: .semibold, design: .rounded).monospacedDigit())
+                        .foregroundColor(isRecording ? accentColor : QPColor.textPrimary)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 7.5)
+                .padding(.vertical, 3)
+                .background(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(isRecording ? QPColor.cleanSurface : QPColor.keycapBg)
+                        .shadow(color: QPColor.cardShadow, radius: 0.5, x: 0, y: 0.8)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(isRecording ? accentColor : QPColor.keycapBorder, lineWidth: isRecording ? 1.25 : 0.85)
+                )
+            }
+            .buttonStyle(.plain)
+            .help(L10n.shortcutClickToRecordHint)
+
+            if shortcut != .defaultClean && !isRecording {
+                Button(action: {
+                    shortcut = .defaultClean
+                    onValidationError?(nil)
+                    onShortcutCommitted?(.defaultClean)
+                }) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 9.5, weight: .semibold))
+                        .foregroundColor(QPColor.textMuted)
+                        .frame(width: 18, height: 18)
+                }
+                .buttonStyle(.plain)
+                .help(L10n.resetDefaultsBtn)
+            }
+        }
+        .onDisappear {
+            stopRecording()
+        }
+    }
+
+    private func startRecording() {
+        stopRecording()
+        isRecording = true
+        onValidationError?(nil)
+        onRecordingStateChanged?(true)
+
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            let kc = UInt32(event.keyCode)
+            // Esc cancels recording cleanly
+            if kc == 53 {
+                stopRecording()
+                return nil
+            }
+            let carbonMods = CustomShortcut.carbonModifiers(from: event.modifierFlags)
+            let candidate = CustomShortcut(keyCode: kc, carbonModifiers: carbonMods)
+            switch CustomShortcut.validate(candidate) {
+            case .valid:
+                shortcut = candidate
+                onValidationError?(nil)
+                HapticFeedback.performLockChange()
+                stopRecording()
+                onShortcutCommitted?(candidate)
+            case .needsSafeModifiers:
+                onValidationError?(L10n.shortcutNeedsSafeModifiers)
+            case .reservedCommonShortcut:
+                onValidationError?(L10n.shortcutReservedCommon)
+            case .conflictsWithKeynap:
+                onValidationError?(L10n.shortcutConflictsKeynap)
+            }
+            return nil
+        }
+    }
+
+    private func stopRecording() {
+        if let monitor = keyMonitor {
+            NSEvent.removeMonitor(monitor)
+            keyMonitor = nil
+        }
+        if isRecording {
+            isRecording = false
+            onRecordingStateChanged?(false)
+        }
+    }
+}
+
 // MARK: - Elevated Hardware Module Card Container
 
 struct InsetGroupedCard<Content: View>: View {
@@ -441,7 +552,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 
     var systemImage: String {
         switch self {
-        case .clean: return "sparkles"
+        case .clean: return "keyboard"
         case .focus: return "timer"
         }
     }
@@ -511,6 +622,129 @@ struct MainTabSegmentBar: View {
             RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .stroke(QPColor.divider, lineWidth: 0.75)
         )
+    }
+}
+
+// MARK: - Hardware Miniature Display & Keyboard Glyphs (No Moon/Sun Icons!)
+
+/// Clean hardware-industrial icon for the 4 Cleaning Modes:
+/// - Keyboard: crisp keyboard symbol
+/// - Black / White / Gray: miniature machined monitor screen filled with the actual screen color + bezel + tiny stand!
+struct CleaningModeGlyph: View {
+    let mode: CleaningMode
+    let isSelected: Bool
+    var accentColor: Color = QPColor.accentClean
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        switch mode {
+        case .keyboard:
+            Image(systemName: "keyboard")
+                .font(.system(size: 14.5, weight: isSelected ? .semibold : .regular))
+                .foregroundColor(isSelected ? accentColor : QPColor.textSecondary)
+                .frame(height: 17)
+        case .black, .white, .gray:
+            MiniDisplaySwatch(
+                fill: screenFill,
+                bezel: isSelected ? accentColor : bezelStroke,
+                standColor: isSelected ? accentColor : QPColor.textMuted.opacity(0.75)
+            )
+            .frame(height: 17)
+        }
+    }
+
+    private var screenFill: Color {
+        switch mode {
+        case .black: return Color(red: 0.08, green: 0.09, blue: 0.11)
+        case .white: return Color.white
+        case .gray: return Color(red: 0.56, green: 0.59, blue: 0.63)
+        case .keyboard: return .clear
+        }
+    }
+
+    private var bezelStroke: Color {
+        switch mode {
+        case .black:
+            return colorScheme == .dark ? Color.white.opacity(0.32) : Color.black.opacity(0.28)
+        case .white:
+            return colorScheme == .dark ? Color.white.opacity(0.38) : Color.black.opacity(0.26)
+        case .gray:
+            return colorScheme == .dark ? Color.white.opacity(0.28) : Color.black.opacity(0.22)
+        case .keyboard:
+            return .clear
+        }
+    }
+}
+
+/// Miniature tactile display icon (18x12pt bezel + subtle 6pt stand) for Black/White/Gray screen overlays.
+struct MiniDisplaySwatch: View {
+    let fill: Color
+    let bezel: Color
+    let standColor: Color
+
+    var body: some View {
+        VStack(spacing: 1.5) {
+            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                .fill(fill)
+                .frame(width: 19, height: 12.5)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .stroke(bezel, lineWidth: 1.15)
+                )
+            Capsule(style: .continuous)
+                .fill(standColor)
+                .frame(width: 7, height: 1.5)
+        }
+    }
+}
+
+/// Option tile accepting any custom icon view (used for miniature hardware screen swatches in Clean & Focus).
+struct CustomGlyphOptionTile<Glyph: View>: View {
+    let title: String
+    let isSelected: Bool
+    var accentColor: Color = QPColor.brandPrimary
+    var accentSurface: Color = QPColor.brandSurface
+    var isDisabled: Bool = false
+    var height: CGFloat = QPLayout.modeHeight
+    @ViewBuilder let glyph: () -> Glyph
+    let action: () -> Void
+
+    @State private var isHovering: Bool = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                glyph()
+                Text(title)
+                    .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
+                    .foregroundColor(isSelected ? accentColor : QPColor.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .background(
+                RoundedRectangle(cornerRadius: QPLayout.controlRadius, style: .continuous)
+                    .fill(isSelected ? accentSurface : QPColor.keycapBg)
+                    .shadow(color: isSelected ? Color.clear : QPColor.cardShadow, radius: 0.8, x: 0, y: 0.8)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: QPLayout.controlRadius, style: .continuous)
+                    .stroke(
+                        isSelected ? accentColor : (isHovering && !isDisabled ? accentColor.opacity(0.45) : QPColor.keycapBorder),
+                        lineWidth: isSelected ? 1.35 : 0.85
+                    )
+            )
+            .contentShape(RoundedRectangle(cornerRadius: QPLayout.controlRadius, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(isDisabled)
+        .onHover { isHovering = $0 }
+        .accessibilityLabel(title)
+        .accessibilityValue(isSelected ? L10n.a11ySelected : "")
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     }
 }
 

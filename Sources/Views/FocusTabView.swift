@@ -232,14 +232,28 @@ struct FocusTabView: View {
 
                         HStack(spacing: 8) {
                             ForEach(BreakBehavior.allCases) { behavior in
-                                SelectableOptionTile(
+                                let selected = (focusViewModel.breakBehavior == behavior)
+                                CustomGlyphOptionTile(
                                     title: behavior.label,
-                                    systemImage: behavior.systemImage,
-                                    isSelected: focusViewModel.breakBehavior == behavior,
+                                    isSelected: selected,
                                     accentColor: QPColor.accentFocus,
                                     accentSurface: QPColor.focusSurface,
                                     height: 46
                                 ) {
+                                    if behavior == .blackScreen {
+                                        MiniDisplaySwatch(
+                                            fill: Color(red: 0.08, green: 0.09, blue: 0.11),
+                                            bezel: selected ? QPColor.accentFocus : QPColor.textMuted.opacity(0.55),
+                                            standColor: selected ? QPColor.accentFocus : QPColor.textMuted.opacity(0.65)
+                                        )
+                                        .frame(height: 17)
+                                    } else {
+                                        Image(systemName: behavior.systemImage)
+                                            .font(.system(size: 14.5, weight: selected ? .semibold : .regular))
+                                            .foregroundColor(selected ? QPColor.accentFocus : QPColor.textSecondary)
+                                            .frame(height: 17)
+                                    }
+                                } action: {
                                     withAnimation(QPAnimation.hover) {
                                         focusViewModel.breakBehavior = behavior
                                     }

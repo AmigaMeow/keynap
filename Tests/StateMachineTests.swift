@@ -1,5 +1,6 @@
 import Foundation
 import CoreGraphics
+import Carbon
 
 @MainActor
 private final class MockInterceptionService: KeyboardInterceptionServing {
@@ -515,6 +516,18 @@ struct StateMachineTestRunner {
         L10n.languageOverride = .ko
         expect(L10n.startCleaning == "청소 시작", "Korean localization returns native UI string")
         L10n.languageOverride = nil
+
+        // Customizable Clean Shortcut conflict guard tests
+        expect(CustomShortcut.validate(.defaultClean) == .valid, "Default clean shortcut ⌃⌥⌘C is valid and non-conflicting")
+        expect(CustomShortcut.defaultClean.displayString == "⌃⌥⌘C", "Default clean shortcut formats cleanly as ⌃⌥⌘C")
+        let cmdC = CustomShortcut(keyCode: 8, carbonModifiers: UInt32(cmdKey))
+        expect(CustomShortcut.validate(cmdC) == .reservedCommonShortcut, "Blocks universal ⌘C copy shortcut")
+        let cmdShift4 = CustomShortcut(keyCode: 21, carbonModifiers: UInt32(cmdKey | shiftKey))
+        expect(CustomShortcut.validate(cmdShift4) == .reservedCommonShortcut, "Blocks macOS ⌘⇧4 screenshot shortcut")
+        let keynapPanel = CustomShortcut(keyCode: 40, carbonModifiers: UInt32(optionKey | cmdKey))
+        expect(CustomShortcut.validate(keynapPanel) == .conflictsWithKeynap, "Blocks conflict with built-in ⌥⌘K shortcut")
+        let customSafe = CustomShortcut(keyCode: 37, carbonModifiers: UInt32(optionKey | cmdKey)) // ⌥⌘L
+        expect(CustomShortcut.validate(customSafe) == .valid && customSafe.displayString == "⌥⌘L", "Allows custom safe shortcut ⌥⌘L")
 
         print("\nTest Summary: \(passedCount) passed, \(failedCount) failed")
         exit(failedCount == 0 ? 0 : 1)

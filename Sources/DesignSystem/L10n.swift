@@ -334,9 +334,6 @@ enum L10n {
         } else {
             parts.append(t("手动解锁", "Manual unlock"))
         }
-        if hold {
-            parts.append(t("滑动解锁", "Slide unlock"))
-        }
         return parts.joined(separator: " · ")
     }
 
@@ -375,6 +372,20 @@ enum L10n {
     static var menuBarIconAndTime: String { t("图标+时间", "Icon + Time") }
     static var menuBarIconOnly: String { t("仅图标", "Icon Only") }
     static var globalShortcutPanelLabel: String { t("呼出面板快捷键", "Toggle Panel") }
+    static var globalShortcutCleanLabel: String { t("一键开始清洁", "Start Cleaning Shortcut") }
+    static var shortcutRecordPrompt: String { t("按下组合键…", "Press keys…") }
+    static var shortcutNeedsSafeModifiers: String {
+        t("请至少组合两个修饰键（含 ⌃ 或 ⌘）", "Use 2+ modifiers (include ⌃ or ⌘)")
+    }
+    static var shortcutReservedCommon: String {
+        t("常用系统快捷键不可用，请加 ⌃ 或 ⌥ 组合", "Reserved common shortcut — add ⌃ or ⌥")
+    }
+    static var shortcutConflictsKeynap: String {
+        t("与 Keynap 内置快捷键冲突，请换一个组合", "Conflicts with another Keynap shortcut")
+    }
+    static var shortcutClickToRecordHint: String {
+        t("点击键帽自定义（自动避开常用快捷键）", "Click keycap to customize (avoids common shortcuts)")
+    }
     static var globalShortcutFocusLabel: String { t("开始/暂停专注", "Focus Start/Pause") }
     static var globalShortcutEndFocusLabel: String { t("结束当前专注", "End Focus") }
     static var idleAutoPauseLabel: String { t("空闲自动暂停", "Idle Auto-Pause") }
@@ -804,6 +815,11 @@ enum L10n {
         "Appearance": "外觀", "System": "系統", "Light": "淺色", "Dark": "深色", "Language": "語言",
         "Launch at Login": "開機自啟", "Hide Dock Icon": "隱藏 Dock 圖示", "Menu Bar": "選單列顯示",
         "Icon + Time": "圖示+時間", "Icon Only": "僅圖示", "Toggle Panel": "呼出面板快速鍵",
+        "Start Cleaning Shortcut": "一鍵開始清潔", "Press keys…": "按下組合鍵…",
+        "Use 2+ modifiers (include ⌃ or ⌘)": "請至少組合兩個修飾鍵（含 ⌃ 或 ⌘）",
+        "Reserved common shortcut — add ⌃ or ⌥": "常用系統快速鍵不可用，請加 ⌃ 或 ⌥ 組合",
+        "Conflicts with another Keynap shortcut": "與 Keynap 內建快速鍵衝突，請換一個組合",
+        "Click keycap to customize (avoids common shortcuts)": "點擊鍵帽自訂（自動避開常用快速鍵）",
         "Focus Start/Pause": "開始/暫停專注", "End Focus": "結束目前專注", "Idle Auto-Pause": "閒置自動暫停",
         "Auto-paused after idle timeout": "偵測到長時間無操作，已自動暫停專注",
         "Focus DND Sync": "專注時勿擾聯動", "Runs macOS Shortcut: Keynap Focus On / Off": "透過捷徑觸發：Keynap Focus On / Off",
@@ -915,6 +931,11 @@ enum L10n {
         "Appearance": "外観", "System": "自動", "Light": "ライト", "Dark": "ダーク", "Language": "言語",
         "Launch at Login": "ログイン時に起動", "Hide Dock Icon": "Dock アイコンを隠す", "Menu Bar": "メニューバー表示",
         "Icon + Time": "アイコン+時間", "Icon Only": "アイコンのみ", "Toggle Panel": "パネル表示ショートカット",
+        "Start Cleaning Shortcut": "ワンキー清掃開始", "Press keys…": "キーを入力…",
+        "Use 2+ modifiers (include ⌃ or ⌘)": "修飾キーを2つ以上組み合わせてください",
+        "Reserved common shortcut — add ⌃ or ⌥": "一般的なショートカットは不可（⌃ や ⌥ を追加）",
+        "Conflicts with another Keynap shortcut": "他の Keynap ショートカットと競合します",
+        "Click keycap to customize (avoids common shortcuts)": "キーキャップをクリックして変更（一般的なキーは除外）",
         "Focus Start/Pause": "集中 開始/一時停止", "End Focus": "集中を終了", "Idle Auto-Pause": "無操作で自動一時停止",
         "Auto-paused after idle timeout": "しばらく操作がなかったため自動一時停止しました",
         "Focus DND Sync": "集中モード連動", "Runs macOS Shortcut: Keynap Focus On / Off": "ショートカットを実行：Keynap Focus On / Off",
@@ -1026,6 +1047,11 @@ enum L10n {
         "Appearance": "화면 모드", "System": "시스템", "Light": "라이트", "Dark": "다크", "Language": "언어",
         "Launch at Login": "로그인 시 자동 실행", "Hide Dock Icon": "Dock 아이콘 숨기기", "Menu Bar": "메뉴 막대 표시",
         "Icon + Time": "아이콘+시간", "Icon Only": "아이콘만", "Toggle Panel": "패널 열기 단축키",
+        "Start Cleaning Shortcut": "원키 청소 시작", "Press keys…": "단축키 입력…",
+        "Use 2+ modifiers (include ⌃ or ⌘)": "보조 키를 2개 이상 조합해 주세요 (⌃ 또는 ⌘ 포함)",
+        "Reserved common shortcut — add ⌃ or ⌥": "일반 단축키는 사용할 수 없습니다 (⌃ 또는 ⌥ 추가)",
+        "Conflicts with another Keynap shortcut": "다른 Keynap 단축키와 충돌합니다",
+        "Click keycap to customize (avoids common shortcuts)": "키캡을 클릭해 사용자 지정 (일반 단축키 자동 제외)",
         "Focus Start/Pause": "집중 시작/일시정지", "End Focus": "집중 종료", "Idle Auto-Pause": "자리 비움 자동 정지",
         "Auto-paused after idle timeout": "장시간 입력이 없어 자동으로 일시정지되었습니다",
         "Focus DND Sync": "집중 모드 연동", "Runs macOS Shortcut: Keynap Focus On / Off": "단축어 실행: Keynap Focus On / Off",

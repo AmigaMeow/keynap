@@ -8,6 +8,7 @@ struct SettingsView: View {
     @ObservedObject var updateChecker: AppUpdateChecker
     var unclippedForSnapshot: Bool = false
     @State private var showResetConfirm: Bool = false
+    @State private var cleanShortcutError: String? = nil
 
     init(
         viewModel: CleaningViewModel,
@@ -202,6 +203,49 @@ struct SettingsView: View {
                         }
                     }
                     .padding(.vertical, 4)
+
+                    InsetGroupedDivider(verticalPadding: 8)
+
+                    // User-Customizable Global Shortcut: Start Cleaning (default ⌃⌥⌘C, avoids common shortcuts)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 8) {
+                            rowLabel(L10n.globalShortcutCleanLabel)
+                            ShortcutRecorderKeycap(
+                                shortcut: $viewModel.cleanShortcut,
+                                accentColor: QPColor.accentClean,
+                                onRecordingStateChanged: { recording in
+                                    viewModel.onShortcutRecordingChanged?(recording)
+                                },
+                                onShortcutCommitted: { _ in
+                                    if !viewModel.cleanShortcutEnabled {
+                                        viewModel.cleanShortcutEnabled = true
+                                    }
+                                },
+                                onValidationError: { msg in
+                                    withAnimation(QPAnimation.hover) {
+                                        cleanShortcutError = msg
+                                    }
+                                }
+                            )
+                            Spacer(minLength: 6)
+                            QuietSwitch(isOn: $viewModel.cleanShortcutEnabled, tint: QPColor.accentClean)
+                        }
+                        .padding(.vertical, 4)
+
+                        if let err = cleanShortcutError {
+                            Text(err)
+                                .font(.system(size: 10.5, weight: .semibold))
+                                .foregroundColor(QPColor.warning)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.bottom, 2)
+                        } else {
+                            Text(L10n.shortcutClickToRecordHint)
+                                .font(.system(size: 10.5, weight: .regular))
+                                .foregroundColor(QPColor.textMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.bottom, 2)
+                        }
+                    }
 
                     InsetGroupedDivider(verticalPadding: 8)
 

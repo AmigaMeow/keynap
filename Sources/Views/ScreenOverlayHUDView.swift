@@ -90,31 +90,17 @@ struct ScreenOverlayHUDView: View {
                         }
                     }
 
-                    if isBreakLock || session.holdToUnlock {
-                        SlideToUnlockControl(
-                            promptText: isBreakLock ? L10n.slideToEndBreakPrompt : L10n.slideToUnlockPrompt,
-                            confirmedText: L10n.slideUnlockedConfirm,
-                            height: 44,
-                            trackColor: actionBg,
-                            trackBorderColor: hudBorder,
-                            inkColor: accentColor,
-                            onInkColor: isLightOverlay ? Color.white : Color(red: 0.02, green: 0.14, blue: 0.10),
-                            labelColor: secondaryText,
-                            onUnlock: { viewModel.unlockByUser() }
-                        )
-                    } else {
-                        HoldToUnlockControl(
-                            holdRequired: false,
-                            titleOverride: nil,
-                            height: QPLayout.hudButtonHeight,
-                            fontSize: 12.5,
-                            backgroundColor: actionBg,
-                            borderColor: hudBorder,
-                            foregroundColor: actionFg,
-                            fillColor: accentColor,
-                            onUnlock: { viewModel.unlockByUser() }
-                        )
-                    }
+                    SlideToUnlockControl(
+                        promptText: isBreakLock ? L10n.slideToEndBreakPrompt : L10n.slideToUnlockPrompt,
+                        confirmedText: L10n.slideUnlockedConfirm,
+                        height: 44,
+                        trackColor: actionBg,
+                        trackBorderColor: hudBorder,
+                        inkColor: accentColor,
+                        onInkColor: isLightOverlay ? Color.white : Color(red: 0.02, green: 0.14, blue: 0.10),
+                        labelColor: secondaryText,
+                        onUnlock: { viewModel.unlockByUser() }
+                    )
 
                     // Real-time Hold-Esc-3s progress bar inside the screen overlay HUD
                     VStack(spacing: 5) {
