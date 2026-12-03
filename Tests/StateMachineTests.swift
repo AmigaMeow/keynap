@@ -504,6 +504,18 @@ struct StateMachineTestRunner {
         vm.syncLaunchAtLoginStatus(.disabled)
         expect(!vm.launchAtLogin && !vm.launchAtLoginRequiresApproval, "Launch at Login syncs disabled state cleanly")
 
+        // Global i18n system locale auto-detection & English fallback
+        expect(L10n.resolveSystemLanguage(preferredLanguages: ["ja-JP", "en-US"]) == .ja, "Auto-detects Japanese macOS locale")
+        expect(L10n.resolveSystemLanguage(preferredLanguages: ["ko-KR", "en-US"]) == .ko, "Auto-detects Korean macOS locale")
+        expect(L10n.resolveSystemLanguage(preferredLanguages: ["zh-Hant-TW"]) == .zhHant, "Auto-detects Traditional Chinese macOS locale")
+        expect(L10n.resolveSystemLanguage(preferredLanguages: ["zh-Hans-CN"]) == .zhHans, "Auto-detects Simplified Chinese macOS locale")
+        expect(L10n.resolveSystemLanguage(preferredLanguages: ["pt-BR", "it-IT"]) == .en, "Falls back to English for unsupported global locales")
+        L10n.languageOverride = .ja
+        expect(L10n.startCleaning == "清掃を開始", "Japanese localization returns native UI string")
+        L10n.languageOverride = .ko
+        expect(L10n.startCleaning == "청소 시작", "Korean localization returns native UI string")
+        L10n.languageOverride = nil
+
         print("\nTest Summary: \(passedCount) passed, \(failedCount) failed")
         exit(failedCount == 0 ? 0 : 1)
     }

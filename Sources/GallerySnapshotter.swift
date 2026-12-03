@@ -225,16 +225,43 @@ enum GallerySnapshotter {
             .background(KeynapPanelBackdrop())
         savePanel(name: "17-settings-full-dark", view: fullSettingsDark, dark: true, dir: outputDir)
 
-        // 18/19 EN-US Spot Verification (Focus Idle Light & Focus Break Dark)
+        // 18/19 EN-US Full GitHub Gallery (Clean Light/Dark, Active Lock Dark, Focus Light/Dark, Break Dark)
         L10n.languageOverride = .en
+        vm.selectedMode = .keyboard
+        vm.selectedDuration = .sec60
+        vm.holdToUnlock = true
+        vm.applyVisualPreviewState(.ready)
         focusVM.ambientSound = .off
         focusVM.applyVisualPreview(phase: .idle, completedInCycle: 1, todayCount: 3, todayMinutes: 75, sampleWeeklyStats: sampleWeek, sampleStreak: 7, sampleRecentTasks: ["Design Review", "Refactor UI"])
         vm.appearance = .light
+        savePanel(name: "20-en-clean-light", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .clean), dark: false, dir: outputDir)
+        vm.appearance = .dark
+        savePanel(name: "21-en-clean-dark", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .clean), dark: true, dir: outputDir)
+
+        vm.applyVisualPreviewState(.active(activeClean), blocked: 5)
+        vm.appearance = .dark
+        savePanel(name: "22-en-clean-active-dark", view: FloatingSessionContainerView(viewModel: vm, focusViewModel: focusVM), dark: true, dir: outputDir, alreadyFramed: true)
+
+        vm.applyVisualPreviewState(.ready)
+        vm.appearance = .light
         savePanel(name: "18-focus-idle-light-en", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .focus), dark: false, dir: outputDir)
+        vm.appearance = .dark
+        savePanel(name: "23-en-focus-dark", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .focus), dark: true, dir: outputDir)
 
         focusVM.applyVisualPreview(phase: .breaking(breakSess), completedInCycle: 2, todayCount: 4, todayMinutes: 100)
         vm.appearance = .dark
         savePanel(name: "19-focus-break-dark-en", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .focus), dark: true, dir: outputDir)
+
+        // 26/27 Japanese & Korean visual verification spot-checks
+        L10n.languageOverride = .ja
+        vm.applyVisualPreviewState(.ready)
+        focusVM.applyVisualPreview(phase: .idle, completedInCycle: 1, todayCount: 3, todayMinutes: 75)
+        vm.appearance = .light
+        savePanel(name: "26-ja-clean-light", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .clean), dark: false, dir: outputDir)
+
+        L10n.languageOverride = .ko
+        vm.appearance = .dark
+        savePanel(name: "27-ko-focus-dark", view: MenuBarRootView(viewModel: vm, focusViewModel: focusVM, initialTab: .focus), dark: true, dir: outputDir)
 
         L10n.languageOverride = nil
     }

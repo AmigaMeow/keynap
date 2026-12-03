@@ -100,27 +100,50 @@ struct SettingsView: View {
 
                     InsetGroupedDivider(verticalPadding: 8)
 
-                    // Language (Auto / 中文 / EN)
+                    // Language (Auto + Global 8 Languages machined keycap dropdown)
                     HStack(spacing: 8) {
                         rowLabel(L10n.languageLabel)
                         Spacer(minLength: 6)
-                        HStack(spacing: 4) {
+                        Menu {
                             ForEach(AppLanguage.allCases) { lang in
-                                SelectableOptionPill(
-                                    title: lang.label,
-                                    isSelected: viewModel.appLanguage == lang,
-                                    accentColor: QPColor.brandPrimary,
-                                    accentSurface: QPColor.brandSurface,
-                                    height: 26,
-                                    fontSize: 11
-                                ) {
+                                Button(action: {
                                     withAnimation(QPAnimation.hover) {
                                         viewModel.appLanguage = lang
                                     }
+                                }) {
+                                    HStack {
+                                        Text(lang.label)
+                                        if viewModel.appLanguage == lang {
+                                            Image(systemName: "checkmark")
+                                        }
+                                    }
                                 }
-                                .frame(width: 54)
                             }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(viewModel.appLanguage.label)
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                    .foregroundColor(QPColor.textPrimary)
+                                    .lineLimit(1)
+                                Image(systemName: "chevron.up.chevron.down")
+                                    .font(.system(size: 9.5, weight: .semibold))
+                                    .foregroundColor(QPColor.textMuted)
+                            }
+                            .padding(.horizontal, 10)
+                            .frame(height: 27)
+                            .background(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .fill(QPColor.keycapBg)
+                                    .shadow(color: QPColor.cardShadow, radius: 0.6, x: 0, y: 0.7)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(QPColor.keycapBorder, lineWidth: 0.85)
+                            )
                         }
+                        .menuStyle(.borderlessButton)
+                        .menuIndicator(.hidden)
+                        .fixedSize()
                     }
                     .padding(.vertical, 4)
 
@@ -544,7 +567,7 @@ struct SettingsView: View {
                     InsetGroupedDivider(verticalPadding: 8)
 
                     Button(action: {
-                        if let url = URL(string: "https://17nas.com/keyboard-clean") {
+                        if let url = URL(string: "https://17nas.com/keyboard-clean.php") {
                             NSWorkspace.shared.open(url)
                         }
                     }) {

@@ -347,8 +347,6 @@ final class FocusHistoryStore {
     /// Returns 7-day breakdown from oldest (6 days ago) to today for the expandable weekly chart.
     func last7DaysStats(now: Date = Date(), calendar: Calendar = .current) -> [DailyFocusStat] {
         let todayStart = calendar.startOfDay(for: now)
-        let zhWeekdays = ["日", "一", "二", "三", "四", "五", "六"]
-        let enWeekdays = ["S", "M", "T", "W", "T", "F", "S"]
 
         var result: [DailyFocusStat] = []
         for offset in stride(from: -6, through: 0, by: 1) {
@@ -362,7 +360,7 @@ final class FocusHistoryStore {
                 }
             }
             let wd = max(1, min(7, calendar.component(.weekday, from: day)))
-            let label = offset == 0 ? L10n.t("今", "Now") : (L10n.isZH ? zhWeekdays[wd - 1] : enWeekdays[wd - 1])
+            let label = offset == 0 ? L10n.t("今", "Now") : L10n.weekdayShort(calendarWeekday: wd)
             result.append(DailyFocusStat(
                 id: "\(offset)",
                 date: day,
