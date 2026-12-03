@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="knTileBg" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#2E333E"/>
+      <stop offset="0.55" stop-color="#21252E"/>
+      <stop offset="1" stop-color="#171A21"/>
+    </linearGradient>
+    <radialGradient id="knTileGlow" cx="0.5" cy="0.24" r="0.65">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="knDropShadow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#05070B" stop-opacity="0.58"/>
+      <stop offset="0.65" stop-color="#05070B" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#05070B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- macOS Quiet Precision graphite squircle tile -->
+  <rect x="72" y="72" width="880" height="880" rx="216" fill="url(#knTileBg)"/>
+  <rect x="72" y="72" width="880" height="880" rx="216" fill="url(#knTileGlow)"/>
+  <rect x="75" y="75" width="874" height="874" rx="213" fill="none" stroke="#555E70" stroke-opacity="0.52" stroke-width="6"/>
+  <!-- Soft grounded contact shadow beneath the pearl keycap -->
+  <ellipse cx="512" cy="774" rx="292" ry="64" fill="url(#knDropShadow)"/>
+  <!-- Original 17NAS Keybot centered cleanly at scale 0.565 -->
+  <g transform="translate(158, 158) scale(0.565)">
+    <title id="title">17NAS Keybot</title>
+  <desc id="desc">A smiling pearl white keyboard keycap with two dark pause-shaped eyes. Transparent background.</desc>
+  <defs>
+    <linearGradient id="shell" x1="0.24" y1="0" x2="0.65" y2="1">
+      <stop offset="0" stop-color="#F5F5FE"/>
+      <stop offset=".43" stop-color="#E1E3F5"/>
+      <stop offset=".76" stop-color="#BFC2E0"/>
+      <stop offset="1" stop-color="#898EB7"/>
+    </linearGradient>
+    <radialGradient id="shellLight" cx=".19" cy=".73" r=".67" gradientTransform="translate(0 .02)">
+      <stop stop-color="#F2F1FB" stop-opacity=".75"/>
+      <stop offset=".55" stop-color="#E6E6F7" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#F8F7FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shellShade" cx="1" cy=".63" r=".65">
+      <stop stop-color="#747BA8" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#747BA8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="face" x1=".32" y1="0" x2=".58" y2="1">
+      <stop stop-color="#E9E9F7"/>
+      <stop offset=".36" stop-color="#ECECF9"/>
+      <stop offset="1" stop-color="#F8F8FF"/>
+    </linearGradient>
+    <radialGradient id="faceLight" cx=".18" cy=".48" r=".85">
+      <stop stop-color="#FFFFFF" stop-opacity=".49"/>
+      <stop offset=".65" stop-color="#FFFFFF" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="faceShade" cx=".98" cy=".1" r=".65">
+      <stop stop-color="#A6ACD0" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#A6ACD0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity=".9"/>
+      <stop offset=".46" stop-color="#FFFFFF" stop-opacity=".08"/>
+      <stop offset=".74" stop-color="#FFFFFF" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".95"/>
+    </linearGradient>
+    <linearGradient id="eye" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#373844"/>
+      <stop offset=".55" stop-color="#2C2D36"/>
+      <stop offset="1" stop-color="#202129"/>
+    </linearGradient>
+    <radialGradient id="eyeLight" cx=".28" cy=".15" r=".6">
+      <stop stop-color="#676978" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#676978" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glint" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset=".55" stop-color="#E1E2F1"/>
+      <stop offset="1" stop-color="#ACB0CE"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFFFFF" stop-opacity=".95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".65"/>
+    </linearGradient>
+    <path id="bodyShape" d="M 474 185 C 351 185 272 243 240 346 L 119 838 C 86 972 170 1069 309 1069 H 939 C 1080 1069 1163 969 1130 838 L 1009 346 C 977 243 898 185 775 185 Z"/>
+    <path id="faceShape" d="M 477 192 C 363 192 288 249 264 347 L 225 655 C 197 781 258 877 385 877 H 864 C 991 877 1052 781 1024 655 L 985 347 C 961 249 886 192 772 192 Z"/>
+    <clipPath id="bodyClip"><use xlink:href="#bodyShape"/></clipPath>
+    <clipPath id="faceClip"><use xlink:href="#faceShape"/></clipPath>
+  </defs>
+  <g id="keycap-shell">
+    <use xlink:href="#bodyShape" fill="url(#shell)"/>
+    <use xlink:href="#bodyShape" fill="url(#shellLight)"/>
+    <use xlink:href="#bodyShape" fill="url(#shellShade)"/>
+  </g>
+  <g id="keycap-face" clip-path="url(#bodyClip)">
+    <use xlink:href="#faceShape" fill="#D8DAF1" transform="translate(0 6)" opacity=".65"/>
+    <use xlink:href="#faceShape" fill="url(#face)"/>
+    <use xlink:href="#faceShape" fill="url(#faceLight)"/>
+    <use xlink:href="#faceShape" fill="url(#faceShade)"/>
+    <use xlink:href="#faceShape" fill="none" stroke="url(#rim)" stroke-width="6" clip-path="url(#faceClip)"/>
+    <path id="ceramic-highlight" d="M298 383 C309 335 370 282 428 259 C463 245 490 247 502 263 C515 281 503 298 482 307 C421 331 378 366 346 400 C326 421 289 417 298 383 Z" fill="url(#shine)"/>
+  </g>
+  <g id="expression">
+    <g id="left-eye">
+      <rect x="432" y="407" width="143" height="313" rx="71.5" fill="url(#eye)"/>
+      <rect x="432" y="407" width="143" height="313" rx="71.5" fill="url(#eyeLight)"/>
+      <ellipse cx="491" cy="466" rx="22" ry="36" transform="rotate(43 491 466)" fill="url(#glint)"/>
+    </g>
+    <g id="right-eye">
+      <rect x="675" y="407" width="143" height="313" rx="71.5" fill="url(#eye)"/>
+      <rect x="675" y="407" width="143" height="313" rx="71.5" fill="url(#eyeLight)"/>
+      <ellipse cx="734" cy="466" rx="22" ry="36" transform="rotate(43 734 466)" fill="url(#glint)"/>
+    </g>
+    <path id="smile" d="M 578 753 C 600 787 650 787 672 753" fill="none" stroke="#25262F" stroke-width="30" stroke-linecap="round"/>
+  </g>
+  </g>
+</svg>
