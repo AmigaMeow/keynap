@@ -6,9 +6,13 @@ import AppKit
 /// Draws ultra-fine 4pt-spaced vertical hairline ribs across the recessed chassis background,
 /// giving Light mode a warm ceramic texture and Dark mode an anodized CNC aluminum finish.
 struct HardwareRibbedTexture: View {
+    @Environment(\.colorScheme) private var colorScheme
     var spacing: CGFloat = 4.5
 
     var body: some View {
+        let stripeColor = (colorScheme == .dark)
+            ? Color.white.opacity(0.028)
+            : Color.black.opacity(0.025)
         Canvas { context, size in
             guard size.width > 0, size.height > 0 else { return }
             var path = Path()
@@ -18,7 +22,7 @@ struct HardwareRibbedTexture: View {
                 path.addLine(to: CGPoint(x: x, y: size.height))
                 x += spacing
             }
-            context.stroke(path, with: .color(QPColor.ribStripe), lineWidth: 0.75)
+            context.stroke(path, with: .color(stripeColor), lineWidth: 0.75)
         }
         .allowsHitTesting(false)
     }
