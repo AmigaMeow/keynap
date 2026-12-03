@@ -250,6 +250,7 @@ struct CustomShortcut: Equatable, Codable {
         case kVK_F10: return "F10"
         case kVK_F11: return "F11"
         case kVK_F12: return "F12"
+        case kVK_Space: return "Space"
         default: return "?"
         }
     }
@@ -269,70 +270,64 @@ struct CustomShortcut: Equatable, Codable {
         case conflictsWithKeynap
     }
 
-    /// Prevents binding single keys, Shift-only keys, universal macOS/editor shortcuts (⌘C/V/W/Q/Space/Tab, ⌘⇧3/4/5, ⌃⌘Q, etc.),
-    /// and Keynap's own built-in shortcuts (⌥⌘K / ⌥⌘P / ⌥⌘E).
+    /// User-friendly guard: allows any shortcut using ⌘, ⌃, or ⌥ (single or multi-modifier),
+    /// while ONLY blocking bare/Shift-only keys, the core universal macOS shortcuts
+    /// (⌘C/V/X/A/Z/S/W/Q/H/M/Tab/Space, ⌃Space, ⌘⇧3/4/5, ⌃⌘Q), and Keynap's own ⌥⌘K/P/E.
     static func validate(_ shortcut: CustomShortcut) -> ValidationResult {
         let kc = Int(shortcut.keyCode)
         let mods = shortcut.carbonModifiers
         let hasCmd = (mods & UInt32(cmdKey)) != 0
         let hasOpt = (mods & UInt32(optionKey)) != 0
         let hasCtrl = (mods & UInt32(controlKey)) != 0
-        let hasShift = (mods & UInt32(shiftKey)) != 0
 
-        // Never allow Esc, Space, Tab, Return, Delete, or unknown key codes
+        // Never allow Esc, Return, Delete, or unknown key codes
         let forbiddenKeys: Set<Int> = [
-            kVK_Escape, kVK_Space, kVK_Tab, kVK_Return, kVK_Delete, kVK_ForwardDelete
+            kVK_Escape, kVK_Return, kVK_Delete, kVK_ForwardDelete
         ]
         if forbiddenKeys.contains(kc) || keyLabel(for: shortcut.keyCode) == "?" {
             return .reservedCommonShortcut
         }
 
-        // Must have at least 2 modifiers (including ⌘, ⌃, or ⌥) OR (1 modifier + F1-F12)
-        // This automatically protects ALL single-modifier common shortcuts like ⌘C/V/X/Z/S/W/Q/T/N/R/F/P/H/M and ⌃C/Z/A/E!
+        // Require at least one of ⌘, ⌃, or ⌥ (so normal typing & Shift+letter never trigger)
         let hasPrimaryMod = hasCmd || hasCtrl || hasOpt
         if !hasPrimaryMod {
             return .needsSafeModifiers
         }
-        if isFunctionKey(shortcut.keyCode) {
-            // F-key with at least one primary modifier is safe
-        } else if shortcut.modifierCount < 2 {
-            return .reservedCommonShortcut
-        }
 
-        // Block common 2-modifier macOS system & app shortcuts
+        // Block ONLY core universal single-modifier system/clipboard shortcuts
+        let cmdOnly = UInt32(cmdKey)
+        let ctrlOnly = UInt32(controlKey)
         let cmdShift = UInt32(cmdKey | shiftKey)
         let ctrlCmd = UInt32(controlKey | cmdKey)
         let optCmd = UInt32(optionKey | cmdKey)
 
-        // ⌘⇧ + 3/4/5 (Screenshots), Z (Redo), N/T/W/P/C/V/A/S/F/G/H/O (Common app combos)
-        let reservedCmdShift: Set<Int> = [
-            kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6,
-            kVK_ANSI_Z, kVK_ANSI_N, kVK_ANSI_T, kVK_ANSI_W, kVK_ANSI_P,
-            kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_A, kVK_ANSI_S, kVK_ANSI_F,
-            kVK_ANSI_G, kVK_ANSI_H, kVK_ANSI_O, kVK_ANSI_K, kVK_ANSI_L
+        let reservedCmdOnly: Set<Int> = [
+            kVK_ANSI_Q, kVK_ANSI_W, kVK_ANSI_H, kVK_ANSI_M,
+            kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_X, kVK_ANSI_A,
+            kVK_ANSI_Z, kVK_ANSI_S, kVK_Tab, kVK_Space
         ]
-        if mods == cmdShift && reservedCmdShift.contains(kc) {
+        if mods == cmdOnly && reservedCmdOnly.contains(kc) {
             return .reservedCommonShortcut
         }
 
-        // ⌃⌘Q (Lock Mac), ⌃⌘F (Fullscreen), ⌃⌘D (Dictionary)
-        if mods == ctrlCmd && [kVK_ANSI_Q, kVK_ANSI_F, kVK_ANSI_D].contains(kc) {
+        // ⌃Space (Input source switch)
+        if mods == ctrlOnly && kc == kVK_Space {
             return .reservedCommonShortcut
         }
 
-        // ⌥⌘D (Hide Dock), ⌥⌘H (Hide Others), ⌥⌘M (Minimize All), ⌥⌘W (Close All), ⌥⌘I (DevTools), ⌥⌘C (Copy Style)
-        if mods == optCmd && [kVK_ANSI_D, kVK_ANSI_H, kVK_ANSI_M, kVK_ANSI_W, kVK_ANSI_I, kVK_ANSI_C].contains(kc) {
+        // ⌘⇧3 / 4 / 5 (macOS Screenshots)
+        if mods == cmdShift && [kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5].contains(kc) {
+            return .reservedCommonShortcut
+        }
+
+        // ⌃⌘Q (macOS Lock Screen)
+        if mods == ctrlCmd && kc == kVK_ANSI_Q {
             return .reservedCommonShortcut
         }
 
         // Block Keynap's own built-in hotkeys (⌥⌘K, ⌥⌘P, ⌥⌘E)
         if mods == optCmd && [kVK_ANSI_K, kVK_ANSI_P, kVK_ANSI_E].contains(kc) {
             return .conflictsWithKeynap
-        }
-
-        // Shift + Option only on letters often types special characters on macOS (e.g. ⌥⇧A = Å)
-        if !hasCmd && !hasCtrl && hasOpt && hasShift && !isFunctionKey(shortcut.keyCode) {
-            return .needsSafeModifiers
         }
 
         return .valid

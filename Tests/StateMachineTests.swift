@@ -528,6 +528,10 @@ struct StateMachineTestRunner {
         expect(CustomShortcut.validate(keynapPanel) == .conflictsWithKeynap, "Blocks conflict with built-in ⌥⌘K shortcut")
         let customSafe = CustomShortcut(keyCode: 37, carbonModifiers: UInt32(optionKey | cmdKey)) // ⌥⌘L
         expect(CustomShortcut.validate(customSafe) == .valid && customSafe.displayString == "⌥⌘L", "Allows custom safe shortcut ⌥⌘L")
+        let optL = CustomShortcut(keyCode: 37, carbonModifiers: UInt32(optionKey)) // ⌥L
+        expect(CustomShortcut.validate(optL) == .valid && optL.displayString == "⌥L", "Allows convenient single-modifier shortcut ⌥L")
+        let cmdShiftL = CustomShortcut(keyCode: 37, carbonModifiers: UInt32(cmdKey | shiftKey)) // ⇧⌘L
+        expect(CustomShortcut.validate(cmdShiftL) == .valid, "Allows convenient ⇧⌘L shortcut")
 
         print("\nTest Summary: \(passedCount) passed, \(failedCount) failed")
         exit(failedCount == 0 ? 0 : 1)

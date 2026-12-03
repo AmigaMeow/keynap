@@ -375,10 +375,10 @@ enum L10n {
     static var globalShortcutCleanLabel: String { t("一键开始清洁", "Start Cleaning Shortcut") }
     static var shortcutRecordPrompt: String { t("按下组合键…", "Press keys…") }
     static var shortcutNeedsSafeModifiers: String {
-        t("请至少组合两个修饰键（含 ⌃ 或 ⌘）", "Use 2+ modifiers (include ⌃ or ⌘)")
+        t("请配合 ⌘ / ⌃ / ⌥ 修饰键使用", "Include ⌘, ⌃, or ⌥ modifier")
     }
     static var shortcutReservedCommon: String {
-        t("常用系统快捷键不可用，请加 ⌃ 或 ⌥ 组合", "Reserved common shortcut — add ⌃ or ⌥")
+        t("该快捷键为系统核心快捷键，请换一个", "Reserved system shortcut — try another")
     }
     static var shortcutConflictsKeynap: String {
         t("与 Keynap 内置快捷键冲突，请换一个组合", "Conflicts with another Keynap shortcut")
