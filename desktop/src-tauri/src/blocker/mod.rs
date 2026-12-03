@@ -308,13 +308,32 @@ mod tests {
     fn blocker_lifecycle_and_counters_work() {
         let blocker = KeyboardBlocker::new();
         assert!(!blocker.is_active());
-        blocker.start().expect("start should succeed");
-        assert!(blocker.is_active());
-        let count = blocker.shared.record_blocked(0x5B, "Win".into());
-        assert_eq!(count, 1);
-        assert_eq!(blocker.blocked_count(), 1);
-        assert_eq!(blocker.last_key(), "Win");
-        blocker.stop();
-        assert!(!blocker.is_active());
+        match blocker.start() {
+            Ok(()) => {
+                assert!(blocker.is_active());
+                let count = blocker.shared.record_blocked(0x5B, "Win".into());
+                assert_eq!(count, 1);
+                assert_eq!(blocker.blocked_count(), 1);
+                assert_eq!(blocker.last_key(), "Win");
+                blocker.stop();
+                assert!(!blocker.is_active());
+            }
+            Err(err) => {
+                // On headless Linux CI runners without /dev/input keyboard devices,
+                // start() must fail gracefully with an informative error instead of panicking.
+                #[cfg(target_os = "linux")]
+                {
+                    assert!(
+                        err.contains("/dev/input") || err.contains("keyboard"),
+                        "Unexpected Linux error: {err}"
+                    );
+                    let count = blocker.shared.record_blocked(0x5B, "Super".into());
+                    assert_eq!(count, 1);
+                    assert_eq!(blocker.blocked_count(), 1);
+                }
+                #[cfg(not(target_os = "linux"))]
+                panic!("start should succeed on this platform: {err}");
+            }
+        }
     }
 }

@@ -125,7 +125,7 @@ impl LinuxHookController {
         }
 
         let mut keyboards = discover_keyboards()?;
-        let mut grabbed = Vec::with_capacity(keyboards.len());
+        let mut grabbed: Vec<Device> = Vec::with_capacity(keyboards.len());
         for mut dev in keyboards.drain(..) {
             if let Err(e) = dev.grab() {
                 // Release any already-grabbed devices before failing
